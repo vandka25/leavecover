@@ -1,0 +1,1 @@
+{"description":"LeaveCover deterministic handover-risk engine (Codegeist 2026 core, pre-Forge scaffold)","engines":{"node":">=22"},"name":"leavecover-core","private":true,"scripts":{"benchmark":"node benchmark.mjs","test":"node --test"},"type":"module","version":"0.1.0","dependencies":{"@forge/cli":"^16.1.0"}}

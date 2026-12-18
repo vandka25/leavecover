@@ -1,0 +1,128 @@
+modules:
+  jira:issuePanel:
+    - key: leavecover-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: LeaveCover
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: leavecover-agent
+      name: LeaveCover
+      description: Finds Jira issues that cannot wait while their owner is on leave and creates the cover handover.
+      prompt: >
+        You are LeaveCover. You help an engineer hand over work before
+        leave. When the user gives leave start and end dates, call the
+        plan-cover action first and show the ranked issues with their
+        risk scores and reasons. Only call execute-cover after the
+        user confirms, or when they explicitly ask you to execute.
+        Execute creates assigned cover subtasks and a Confluence
+        handover page, and it is idempotent, so rerunning is safe.
+        When the user gives a receipt key, call get-cover-receipt and
+        report what was created and whether read-back verified it.
+        Never invent scores, people, dates or issue keys. Report only
+        what the actions return. If an action returns no suggested
+        cover owner, say so plainly.
+      conversationStarters:
+        - Plan my leave cover
+        - What cannot wait while I am away?
+        - Show my LeaveCover receipt
+      actions:
+        - plan-cover
+        - execute-cover
+        - get-cover-receipt
+  rovo:mcp:
+    - key: leavecover-mcp
+      name: LeaveCover MCP
+      tools:
+        - plan-cover
+        - execute-cover
+        - get-cover-receipt
+  action:
+    - key: plan-cover
+      name: Plan leave cover
+      function: planAction
+      actionVerb: GET
+      description: >
+        Rank the current user's open Jira issues by handover risk for
+        a leave window and suggest a cover owner per issue. Read only,
+        creates nothing.
+      inputs:
+        startDate:
+          title: Leave start date
+          type: string
+          required: true
+          description: First day of leave, YYYY-MM-DD.
+        endDate:
+          title: Leave end date
+          type: string
+          required: true
+          description: Last day of leave, YYYY-MM-DD.
+    - key: execute-cover
+      name: Execute leave cover
+      function: executeAction
+      actionVerb: CREATE
+      description: >
+        Create assigned cover subtasks and a Confluence handover page
+        for the ranked plan, then read everything back and store a
+        receipt. Idempotent, rerunning creates no duplicates.
+      inputs:
+        startDate:
+          title: Leave start date
+          type: string
+          required: true
+          description: First day of leave, YYYY-MM-DD.
+        endDate:
+          title: Leave end date
+          type: string
+          required: true
+          description: Last day of leave, YYYY-MM-DD.
+    - key: get-cover-receipt
+      name: Get cover receipt
+      function: receiptAction
+      actionVerb: GET
+      description: >
+        Fetch a stored LeaveCover receipt by its receipt key, showing
+        cover tasks, the handover page and read-back verification.
+      inputs:
+        receiptKey:
+          title: Receipt key
+          type: string
+          required: true
+          description: Receipt key returned by execute-cover, for example leavecover-abc123.
+  function:
+    - key: resolver
+      handler: resolvers/index.handler
+    - key: planAction
+      handler: resolvers/actions.planCoverAction
+    - key: executeAction
+      handler: resolvers/actions.executeCoverAction
+    - key: receiptAction
+      handler: resolvers/actions.getCoverReceiptAction
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
+    - write:space:confluence
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    tag: leavecov
+    description: Rank leave handover risk and create cover tasks plus a handover page.
+    keywords:
+      - leave
+      - handover
+      - cover
+      - jira
+  id: ari:cloud:ecosystem::app/46da3879-8b19-4101-854f-895ea0cfba0b
