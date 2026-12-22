@@ -1,9 +1,11 @@
 # LeaveCover (Codegeist 2026)
 
+**Live demo video:** https://youtu.be/9fO2vZkrgjc
+
 LeaveCover finds the Jira issues that cannot wait while their owner
 is on leave, ranks them by handover risk, and creates the finished
-handover: assigned cover subtasks with due dates inside the leave
-window, a Confluence handover page ranked by risk with a checklist
+handover: cover subtasks with due dates inside the leave
+window, assigned when a cover owner is suggested and left unassigned with that stated plainly when none is found, a Confluence handover page ranked by risk with a checklist
 per issue, a comment on each original issue, and a stored receipt
 that is read back from Jira before it is reported. Running execute
 twice creates no duplicates.
@@ -21,7 +23,7 @@ fully in the Jira panel with no Rovo required.
 2. Open any issue, open the LeaveCover panel.
 3. Pick leave dates, click "Load demo workspace" (18 seeded issues,
    safe to delete later), then "Plan cover", then
-   "Execute cover plan".
+   uncheck any rows you do not want covered, then click "Execute cover for approved N".
 4. Execute again. Every row reports already-covered, the same
    Confluence page is reused, and read-back still verifies.
 
